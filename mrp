@@ -1,0 +1,127 @@
+# MINI ERP DE ESTOQUE
+produtos = []
+movimentacoes = []  # para relatórios e dashboards depois
+
+while True:
+    print("\n=== Mini ERP de Estoque ===")
+    print("1 - Cadastrar Produto")
+    print("2 - Excluir Produto")
+    print("3 - Listar Produtos / Relatório")
+    print("4 - Movimentação de Estoque (Entrada/Saída)")
+    print("5 - Relatórios Gerenciais")
+    print("6 - Sair")
+
+    op = input("Opção: ")
+
+    # Cadastrar
+    if op == "1":
+        nome = input("Nome: ")
+        categoria = input("Categoria: ")
+        preco = float(input("Preço: "))
+        quantidade = int(input("Quantidade inicial: "))
+
+        produtos.append({
+            "nome": nome,
+            "categoria": categoria,
+            "preco": preco,
+            "quantidade": quantidade,
+            "entrada_total": quantidade,
+            "saida_total": 0
+        })
+
+        print("Produto cadastrado com sucesso!\n")
+
+    # Excluir
+    elif op == "2":
+        nome = input("Nome do produto para excluir: ")
+        removido = False
+
+        for p in produtos:
+            if p["nome"] == nome:
+                produtos.remove(p)
+                removido = True
+                print("Produto removido!\n")
+                break
+
+        if not removido:
+            print("Produto não encontrado.\n")
+
+    # Relatório simples
+    elif op == "3":
+        if not produtos:
+            print("Nenhum produto cadastrado.\n")
+        else:
+            print("\n--- RELATÓRIO DE PRODUTOS ---")
+            for p in produtos:
+                print(f"Nome: {p['nome']}, Categoria: {p['categoria']}, Preço: R${p['preco']:.2f}, Qtd: {p['quantidade']}")
+
+                if p['quantidade'] < 5:
+                    print("   >>> ALERTA: ESTOQUE BAIXO! <<<")
+        print()
+
+    # Movimentações
+    elif op == "4":
+        nome = input("Produto: ")
+
+        encontrado = None
+        for p in produtos:
+            if p["nome"] == nome:
+                encontrado = p
+                break
+
+        if not encontrado:
+            print("Produto não encontrado.\n")
+            continue
+
+        print("1 - Entrada de estoque")
+        print("2 - Saída de estoque")
+        tipo = input("Opção: ")
+
+        qtd = int(input("Quantidade: "))
+
+        if tipo == "1":
+            encontrado["quantidade"] += qtd
+            encontrado["entrada_total"] += qtd
+            movimentacoes.append((nome, "entrada", qtd))
+            print("Entrada registrada!\n")
+
+        elif tipo == "2":
+            if qtd > encontrado["quantidade"]:
+                print("Estoque insuficiente!\n")
+            else:
+                encontrado["quantidade"] -= qtd
+                encontrado["saida_total"] += qtd
+                movimentacoes.append((nome, "saida", qtd))
+                print("Saída registrada!\n")
+
+        else:
+            print("Opção inválida!\n")
+
+    # Relatórios Gerenciais (giro, custo, etc.)
+    elif op == "5":
+        if not produtos:
+            print("Nenhum produto cadastrado.\n")
+            continue
+
+        print("\n--- RELATÓRIOS GERENCIAIS ---")
+        for p in produtos:
+
+            giro = p["saida_total"]
+            custo_estoque = p["quantidade"] * p["preco"]
+
+            print(f"Produto: {p['nome']}")
+            print(f"  Giro de estoque (saídas): {giro}")
+            print(f"  Custo atual do estoque: R$ {custo_estoque:.2f}")
+            print(f"  Total entradas: {p['entrada_total']}")
+            print(f"  Total saídas: {p['saida_total']}")
+            print("-" * 35)
+
+        print()
+
+    # Sair
+    elif op == "6":
+        print("Saindo...")
+        break
+
+    else:
+        print("Opção inválida!\n")
